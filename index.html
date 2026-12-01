@@ -25,14 +25,14 @@
 <body>
 <iframe id="app" allow="camera; microphone; geolocation; fullscreen; clipboard-write" title="Kreditplus Onboarding"></iframe>
 <div id="ld"><img src="icons/icon-192.png?v=2" alt=""><div id="msg">Memuat aplikasi…</div>
-  <div id="err">Aplikasi lama merespons. <a id="direct" href="#">Buka langsung</a></div></div>
+  <div id="err">Aplikasi lama merespons. <a id="retry" href="#">Coba lagi</a> &middot; <a id="direct" href="#">Buka langsung</a></div></div>
 <script>
   // ====== ISI DENGAN URL /exec WEB APP ANDA ======
   var APP_URL = "https://script.google.com/a/macros/finansia.com/s/AKfycbx37zJD2GuGqVkQK-k1KCpRDYUbDE8kCkvhp5NRHBElS0gaTDZJdZiihucGmlZ34NO8/exec";
   // ===============================================
   var APP_ID = (APP_URL.match(/\/s\/([^\/]+)\/exec/) || [])[1];
   var f = document.getElementById('app'), ld = document.getElementById('ld');
-  function load(u){ f.src = u; document.getElementById('direct').href = u; ld.classList.remove('off'); clearTimeout(window._t); window._t = setTimeout(function(){document.getElementById('err').style.display='block';}, 15000); }
+  function load(u){ f.src = u; document.getElementById('direct').href = u; document.getElementById('err').style.display='none'; ld.classList.remove('off'); clearTimeout(window._t); window._t = setTimeout(function(){document.getElementById('err').style.display='block';}, 15000); }
   f.addEventListener('load', function(){ clearTimeout(window._t); ld.classList.add('off'); });
   // Portal meminta pindah halaman (login -> portal, logout, dll.)
   window.addEventListener('message', function(ev){
@@ -45,6 +45,7 @@
     try { ev.source.postMessage({kpNavAck:true}, '*'); } catch(e){}
     load(APP_URL + m[2]);
   });
+  document.getElementById('retry').addEventListener('click', function(e){ e.preventDefault(); document.getElementById('err').style.display='none'; load(APP_URL + '?_r=' + Date.now()); });
   load(APP_URL);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
