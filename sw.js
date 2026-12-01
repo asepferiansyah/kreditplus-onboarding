@@ -1,5 +1,5 @@
 // Service worker minimal: cache cangkang aplikasi saja. Data/portal selalu online dari Apps Script.
-const CACHE = 'kp-shell-v2';
+const CACHE = 'kp-shell-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
