@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Onboarding">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
   html,body{margin:0;height:100%;background:#0b1220;overflow:hidden}
@@ -29,6 +30,7 @@
   // ====== ISI DENGAN URL /exec WEB APP ANDA ======
   var APP_URL = "https://script.google.com/a/macros/finansia.com/s/AKfycbx37zJD2GuGqVkQK-k1KCpRDYUbDE8kCkvhp5NRHBElS0gaTDZJdZiihucGmlZ34NO8/exec";
   // ===============================================
+  var APP_ID = (APP_URL.match(/\/s\/([^\/]+)\/exec/) || [])[1];
   var f = document.getElementById('app'), ld = document.getElementById('ld');
   function load(u){ f.src = u; document.getElementById('direct').href = u; ld.classList.remove('off'); clearTimeout(window._t); window._t = setTimeout(function(){document.getElementById('err').style.display='block';}, 15000); }
   f.addEventListener('load', function(){ clearTimeout(window._t); ld.classList.add('off'); });
@@ -36,9 +38,12 @@
   window.addEventListener('message', function(ev){
     var d = ev.data;
     if (!d || !d.kpNav || typeof d.kpNav !== 'string') return;
-    if (d.kpNav.indexOf(APP_URL) !== 0) return;          // hanya URL aplikasi sendiri
+    // Cocokkan lewat ID deployment (bagian /s/<ID>/exec) — format URL bisa berbeda
+    // (/a/macros/<domain>/s/... vs /a/<domain>/macros/s/...) sehingga tidak bisa dibandingkan sebagai teks utuh.
+    var m = d.kpNav.match(/^https:\/\/script\.google\.com\/.*?\/s\/([^\/]+)\/exec(.*)$/);
+    if (!m || m[1] !== APP_ID) return;                   // hanya URL aplikasi sendiri
     try { ev.source.postMessage({kpNavAck:true}, '*'); } catch(e){}
-    load(d.kpNav);
+    load(APP_URL + m[2]);
   });
   load(APP_URL);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
